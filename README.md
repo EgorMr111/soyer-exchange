@@ -82,3 +82,12 @@ The interface uses a premium emerald/black palette. To deploy this version, uplo
 
 ## Android SOYER ONE
 The Android app connects to `https://soyer-exchange-api.onrender.com`. The Android app checks the signed-in Telegram ID against `ADMIN_IDS`; do not put administrator IDs or secrets in the APK. It reads `/api/settings`, creates request records with `/api/requests`, and manages requests through `/api/admin/requests`. Public settings refresh every 60 seconds.
+
+## Новорічний режим
+
+Публічна частина сайту автоматично вмикає новорічне оформлення (банер із живим відліком, м'який снігопад, блок «Новорічна акція») з **1 грудня 2026** до **14 січня 2027 включно** за часовим поясом `Europe/Kyiv`. З 1 січня замість відліку показується «З Новим 2027 роком!», з 15 січня сайт повертається до звичайного вигляду без перезавантаження коду.
+
+- Дати та логіка — у `src/newYear.ts` (константи `SEASON_START`, `SEASON_END`, `NEW_YEAR_Y`).
+- Кнопка в акції використовує `managerUrl` з налаштувань (адмінка), курси й калькулятор не змінюються.
+- Снігопад вимикається при `prefers-reduced-motion: reduce` і не перехоплює кліки.
+- Адмін-панель новорічне оформлення не використовує.
