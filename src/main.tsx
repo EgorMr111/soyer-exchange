@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowDownUp, ArrowRight, ArrowUpRight, Home, Headphones, ShieldCheck, Wallet, Users, Handshake, Globe2, Zap, Menu, X, Send, RefreshCw, LockKeyhole, Settings2, CheckCircle2, CircleHelp, Coins, ChartNoAxesCombined, Copy, ExternalLink } from 'lucide-react'
+import { ArrowDownUp, ArrowRight, ArrowUpRight, Home, Headphones, ShieldCheck, Wallet, Users, Handshake, Globe2, Zap, Menu, X, Send, RefreshCw, LockKeyhole, Settings2, CheckCircle2, CircleHelp, Coins, ChartNoAxesCombined, Copy, ExternalLink, Sparkles, Snowflake } from 'lucide-react'
 import './style.css'
+import { isNewYearSeason, newYearState, type NewYearState } from './newYear'
 
 type TelegramUser = { id: number; first_name: string; username?: string; photo_url?: string }
 declare global {
@@ -32,6 +33,72 @@ const defaults: Settings = {
 const money = (n: number, digits = 2) => new Intl.NumberFormat('uk-UA', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n)
 const reveal = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: .55 } } }
 
+/* ---------- Новорічний режим (1.12.2026 – 14.01.2027, Europe/Kyiv) ---------- */
+function useNewYearSeason() {
+  const [active, setActive] = useState(() => isNewYearSeason())
+  useEffect(() => {
+    const check = () => setActive(isNewYearSeason())
+    const timer = window.setInterval(check, 30_000)
+    document.addEventListener('visibilitychange', check)
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', check) }
+  }, [])
+  return active
+}
+
+const seeded = (n: number) => { const x = Math.sin(n * 9301 + 49297) * 233280; return x - Math.floor(x) }
+
+/** Легкий снігопад: лише transform-анімація, кілька десятків елементів, без подій миші. */
+function Snow() {
+  const flakes = useMemo(() => {
+    const count = window.innerWidth < 700 ? 14 : 28
+    return Array.from({ length: count }, (_, i) => ({
+      left: Math.round(seeded(i + 1) * 100),
+      size: 3 + Math.round(seeded(i + 40) * 5),
+      opacity: .35 + seeded(i + 80) * .45,
+      duration: 12 + Math.round(seeded(i + 120) * 12),
+      delay: -Math.round(seeded(i + 160) * 24),
+      sway: (seeded(i + 200) > .5 ? 1 : -1) * (14 + Math.round(seeded(i + 240) * 26)),
+    }))
+  }, [])
+  const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const on = () => setReduced(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  if (reduced) return null
+  return <div className="ny-snow" aria-hidden="true">{flakes.map((f, i) => <i key={i} style={{
+    left: `${f.left}%`, width: f.size, height: f.size,
+    ['--o' as string]: f.opacity, ['--d' as string]: `${f.duration}s`, ['--dl' as string]: `${f.delay}s`, ['--sw' as string]: `${f.sway}px`,
+  }} />)}</div>
+}
+
+/** Банер із живим відліком до Нового 2027 року (оновлюється щосекунди, окремо від решти сторінки). */
+function NewYearBanner() {
+  const [state, setState] = useState<NewYearState>(() => newYearState())
+  useEffect(() => {
+    const tick = () => setState(newYearState())
+    tick()
+    const timer = window.setInterval(tick, 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+  if (state.kind === 'off') return null
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return <div className="ny-banner">
+    <div className="ny-banner-glow" />
+    <span className="ny-badge"><Snowflake size={13} /> NEW YEAR 2027</span>
+    <div className="ny-title">SOYER EXCHANGE — <span>Новорічний сезон</span></div>
+    <p className="ny-banner-sub">Святкуємо разом з вами!</p>
+    {state.kind === 'countdown'
+      ? <div className="ny-timer" role="timer" aria-label="Час до Нового 2027 року">
+          {([['Дні', String(state.days)], ['Години', pad(state.hours)], ['Хвилини', pad(state.minutes)], ['Секунди', pad(state.seconds)]] as const).map(([label, value]) =>
+            <div className="ny-cell" key={label}><b>{value}</b><small>{label}</small></div>)}
+        </div>
+      : <div className="ny-greeting"><Sparkles size={22} /> З Новим 2027 роком!</div>}
+  </div>
+}
+
 function App() {
   const [settings, setSettings] = useState<Settings>(defaults)
   const [loading, setLoading] = useState(true)
@@ -43,6 +110,7 @@ function App() {
   const [toast, setToast] = useState('')
   const [telegramUser, setTelegramUser] = useState<TelegramUser | null>(null)
   const [insideTelegram, setInsideTelegram] = useState(false)
+  const newYear = useNewYearSeason()
   useEffect(() => {
     const tg = window.Telegram?.WebApp
     if (!tg) return
@@ -73,6 +141,10 @@ function App() {
     return () => { active = false; window.clearInterval(timer) }
   }, [])
   useEffect(() => { const onPop = () => setAdminMode(location.pathname.startsWith('/admin')); window.addEventListener('popstate', onPop); return () => window.removeEventListener('popstate', onPop) }, [])
+  useEffect(() => {
+    document.body.classList.toggle('ny-season', newYear && !adminMode)
+    return () => document.body.classList.remove('ny-season')
+  }, [newYear, adminMode])
   const numericAmount = Math.max(0, Number(amount.replace(',', '.')) || 0)
   const result = direction === 'sell' ? numericAmount * settings.rateUsdtToUah : numericAmount / settings.rateUahToUsdt
   const minOk = direction === 'sell' ? numericAmount >= settings.minimumUsdt : numericAmount >= settings.minimumUsdt * settings.rateUahToUsdt
@@ -91,6 +163,7 @@ function App() {
     <main>
       <section className="hero section" id="home"><div className="hero-grid"/><div className="container hero-inner">
         <motion.div className="hero-copy" initial="hidden" animate="show" variants={reveal}>
+          {newYear && <NewYearBanner />}
           <div className="eyebrow"><span className="live-dot"/> DIGITAL ASSET EXCHANGE <span className="eyebrow-line"/></div>
           <h1>{settings.heroTitle.split(' ').slice(0,2).join(' ')} <span>{settings.heroTitle.split(' ').slice(2).join(' ')}</span></h1>
           <p className="hero-lead">{settings.heroText}</p>
@@ -125,6 +198,17 @@ function App() {
         </div>
       </div></section>
 
+      {newYear && <section className="section ny-promo-section" id="new-year"><div className="container"><div className="ny-promo">
+        <div className="ny-promo-glow"/>
+        <div className="ny-promo-copy">
+          <div className="eyebrow"><Sparkles size={13}/> NEW YEAR SPECIAL</div>
+          <h2>НОВОРІЧНА АКЦІЯ <span>SOYER EXCHANGE</span></h2>
+          <p>Зустрічайте Новий рік разом із SOYER EXCHANGE. Звертайтеся до нашого менеджера, щоб дізнатися актуальний курс та умови обміну.</p>
+          <a className="button" href={settings.managerUrl} target="_blank" rel="noreferrer">Зв'язатися з менеджером <ArrowUpRight size={18}/></a>
+        </div>
+        <div className="ny-promo-art" aria-hidden="true"><span className="ny-ring ny-ring-a"/><span className="ny-ring ny-ring-b"/><span className="ny-flake"><Snowflake/></span></div>
+      </div></div></section>}
+
       {settings.sections.about && <section className="section about-section" id="about"><div className="container"><div className="section-heading"><div><div className="eyebrow">ABOUT OUR TEAM</div><h2>Хто <span>ми?</span></h2></div><span className="section-index">01 — ABOUT</span></div><div className="about-grid"><div className="about-art"><div className="art-grid"/><div className="art-ring ring-a"/><div className="art-ring ring-b"/><div className="art-core"><span>₮</span><small>SOYER</small></div><div className="art-tag"><span className="live-dot"/> DIGITAL FINANCE</div></div><div className="about-content"><p className="about-intro">{settings.aboutText}</p><div className="why-title">ЧОМУ САМЕ МИ?</div><div className="feature-list"><Feature number="01" title="Зручність" text="Відправляємо та отримуємо USDT через будь-які блокчейн-мережі або UID бірж." icon={<Zap/>}/><Feature number="02" title="Особисті рахунки" text="Перекази проводяться з особистих рахунків команди після погодження деталей." icon={<Wallet/>}/><Feature number="03" title="Прозорі умови" text="Погоджуємо курс і всі умови перед кожною угодою." icon={<ShieldCheck/>}/><Feature number="04" title="Гнучкість" text="Можливість проведення угод через P2P на різних біржах за попереднім погодженням." icon={<RefreshCw/>}/></div><div className="trust-note"><ShieldCheck size={21}/><p>Ми цінуємо довіру кожного клієнта та прагнемо забезпечити прозорість на кожному етапі обговорення обміну.</p></div></div></div></div></section>}
 
       <section className="section directions-section"><div className="container"><div className="section-heading"><div><div className="eyebrow">AVAILABLE DIRECTIONS</div><h2>Напрямки <span>обміну</span></h2></div><p>Оберіть потрібний напрямок<br/>і зв'яжіться з менеджером.</p></div><div className="direction-cards"><DirectionCard title="USDT" subtitle="Українська гривня" desc="Обмін Tether на українську гривню." rate={money(settings.rateUsdtToUah)} url={settings.managerUrl} type="sell"/><DirectionCard title="UAH" subtitle="Tether (USDT)" desc="Обмін української гривні на Tether." rate={money(settings.rateUahToUsdt)} url={settings.managerUrl} type="buy"/></div></div></section>
@@ -138,6 +222,7 @@ function App() {
     <footer className="footer"><div className="container"><div className="footer-main"><div><a className="brand" href="#home"><span className="brand-mark"><span>S</span></span><span>SOYER <b>EXCHANGE</b></span></a><p>Сучасний підхід до обміну криптовалют.</p></div><div className="footer-nav"><b>НАВІГАЦІЯ</b><a href="#home">Головна</a><a href="#exchange">Обмін</a><a href="#rates">Курс</a><a href="#about">Про нас</a><a href="#partnership">Партнерство</a></div><div className="footer-nav"><b>TELEGRAM</b><a href={settings.managerUrl} target="_blank" rel="noreferrer">@soyermanager <ExternalLink size={12}/></a><a href={settings.projectsUrl} target="_blank" rel="noreferrer">@soyer_pr <ExternalLink size={12}/></a><a href={settings.exchangeUrl} target="_blank" rel="noreferrer">@soyerexchangecom <ExternalLink size={12}/></a></div></div><div className="footer-bottom"><span>© 2026 SOYER EXCHANGE. Усі права захищені.</span><span>Інформацію оновлено: {settings.updatedAt}</span><button onClick={goAdmin}><LockKeyhole size={12}/> ADMIN</button></div><p className="disclaimer">Інформація на сайті має ознайомчий характер і не є публічною офертою, фінансовою чи інвестиційною рекомендацією. Калькулятор показує лише попередній розрахунок. Перевіряйте реквізити та умови безпосередньо з менеджером.</p></div></footer>
     <AnimatePresence>{toast && <motion.div className="toast" initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} exit={{opacity:0,y:10}}>{toast}</motion.div>}</AnimatePresence>
     {loading && <div className="loading-line"/>}
+    {newYear && <Snow />}
     {insideTelegram && <nav className="tg-bottom-nav" aria-label="Навігація Mini App">
       <a href="#home"><Home size={18}/><span>Головна</span></a>
       <a href="#exchange"><ArrowDownUp size={18}/><span>Калькулятор</span></a>

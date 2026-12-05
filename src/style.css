@@ -7,3 +7,58 @@
 
 .amount-output-input{background:transparent;border:0;outline:0;color:#a8baff;width:75%;min-width:0;font:800 25px Manrope;font-variant-numeric:tabular-nums}
 .amount-output-input:focus{color:#d2dcff}
+
+/* ===== Новорічний сезон (вмикається з newYear.ts; лише публічна частина, адмінка без змін) ===== */
+.ny-snow{position:fixed;inset:0;z-index:60;overflow:hidden;pointer-events:none;contain:layout paint style}
+.ny-snow i{position:absolute;top:-16px;display:block;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.85) 45%,rgba(255,255,255,0) 72%);opacity:var(--o,.7);will-change:transform;animation:ny-fall var(--d,14s) linear var(--dl,0s) infinite}
+@keyframes ny-fall{0%{transform:translate3d(0,-20px,0)}50%{transform:translate3d(var(--sw,16px),55vh,0)}100%{transform:translate3d(calc(var(--sw,16px) * -.6),108vh,0)}}
+@keyframes ny-twinkle{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes ny-spin{to{transform:rotate(360deg)}}
+
+body.ny-season .header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(242,213,139,.55),rgba(140,156,255,.6),transparent);pointer-events:none}
+body.ny-season .header .brand-mark{position:relative}
+body.ny-season .header .brand-mark::after{content:"✦";position:absolute;top:-8px;right:-7px;font-size:11px;line-height:1;color:#f2d58b;text-shadow:0 0 10px rgba(242,213,139,.8);animation:ny-twinkle 2.8s ease-in-out infinite}
+body.ny-season .hero{padding-top:80px;background:radial-gradient(ellipse at 12% 10%,rgba(242,213,139,.07),transparent 32%),radial-gradient(ellipse at 75% 40%,rgba(92,104,205,.2),transparent 40%),radial-gradient(ellipse at 0% 75%,rgba(46,101,155,.1),transparent 35%)}
+
+.ny-banner{position:relative;overflow:hidden;margin:0 0 22px;padding:16px 20px 18px;border:1px solid rgba(190,205,255,.2);border-radius:18px;background:linear-gradient(135deg,rgba(108,140,255,.14),rgba(156,121,255,.06) 55%,rgba(242,213,139,.07));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(5,8,20,.45),inset 0 1px 0 rgba(255,255,255,.07)}
+.ny-banner>*{position:relative}
+.ny-banner .ny-banner-glow{position:absolute;right:-60px;top:-80px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(242,213,139,.22),transparent 65%);pointer-events:none}
+.ny-badge{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border:1px solid rgba(242,213,139,.35);border-radius:99px;background:rgba(242,213,139,.08);color:#f2d58b;font:700 10px Manrope,sans-serif;letter-spacing:.14em}
+.ny-title{margin:9px 0 2px;font:800 clamp(17px,4.6vw,22px)/1.25 Manrope,sans-serif;overflow-wrap:anywhere}
+.ny-title span{color:#b9c7ff}
+.ny-banner-sub{margin:0 0 12px;color:var(--muted);font-size:13px}
+.ny-timer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ny-cell{min-width:0;padding:8px 4px 7px;border:1px solid rgba(164,181,220,.14);border-radius:12px;background:rgba(8,10,15,.45);text-align:center}
+.ny-cell b{display:block;font:800 clamp(20px,6vw,25px)/1.1 Manrope,sans-serif;font-variant-numeric:tabular-nums;color:#eef2ff}
+.ny-cell small{display:block;margin-top:3px;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ny-greeting{display:flex;align-items:center;gap:10px;font:800 clamp(20px,5.6vw,26px) Manrope,sans-serif;color:#f2d58b;text-shadow:0 0 28px rgba(242,213,139,.35)}
+
+.ny-promo-section{padding:56px 0}
+.ny-promo{position:relative;overflow:hidden;display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:30px;padding:48px 52px;border:1px solid rgba(190,205,255,.18);border-radius:24px;background:linear-gradient(125deg,rgba(108,140,255,.16),rgba(17,23,34,.92) 48%,rgba(242,213,139,.08));box-shadow:0 30px 80px rgba(4,6,16,.5),inset 0 1px 0 rgba(255,255,255,.06)}
+.ny-promo-glow{position:absolute;right:-80px;bottom:-120px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(242,213,139,.16),transparent 68%);pointer-events:none}
+.ny-promo-copy{position:relative;z-index:2;min-width:0}
+.ny-promo h2{margin:16px 0 14px;font:800 clamp(28px,4.4vw,42px)/1.1 Manrope,sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere}
+.ny-promo h2 span{display:block;color:#b9c7ff}
+.ny-promo p{max-width:520px;margin:0 0 26px;color:#a6afbf;font-size:14px;line-height:1.7}
+.ny-promo-art{position:relative;height:230px;display:grid;place-items:center}
+.ny-ring{position:absolute;left:50%;top:50%;border:1px dashed rgba(190,205,255,.18);border-radius:50%;animation:ny-spin 48s linear infinite}
+.ny-ring-a{width:190px;height:190px;margin:-95px 0 0 -95px}
+.ny-ring-b{width:250px;height:250px;margin:-125px 0 0 -125px;animation-direction:reverse;animation-duration:70s}
+.ny-flake{position:relative;width:128px;height:128px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(190,205,255,.3);background:radial-gradient(circle at 35% 30%,rgba(185,199,255,.3),rgba(108,140,255,.08) 62%);box-shadow:0 0 60px rgba(108,140,255,.3),inset 0 0 30px rgba(255,255,255,.06);color:#dbe3ff}
+.ny-flake svg{width:62px;height:62px;stroke-width:1.4}
+
+@media(max-width:900px){.ny-promo{padding:40px}}
+@media(max-width:700px){
+  body.ny-season .hero{padding-top:75px}
+  .ny-banner{padding:14px 14px 15px;margin-bottom:18px;border-radius:16px}
+  .ny-timer{gap:6px}
+  .ny-cell small{font-size:8px;letter-spacing:.08em}
+  .ny-promo-section{padding:36px 0}
+  .ny-promo{grid-template-columns:1fr;gap:6px;padding:30px 22px;border-radius:18px}
+  .ny-promo-art{order:-1;height:150px}
+  .ny-ring-a{width:130px;height:130px;margin:-65px 0 0 -65px}
+  .ny-ring-b{width:170px;height:170px;margin:-85px 0 0 -85px}
+  .ny-flake{width:92px;height:92px}.ny-flake svg{width:44px;height:44px}
+  .ny-promo .button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.ny-snow{display:none}.ny-ring,body.ny-season .header .brand-mark::after{animation:none}}
