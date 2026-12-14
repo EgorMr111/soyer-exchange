@@ -62,3 +62,16 @@ body.ny-season .hero{padding-top:80px;background:radial-gradient(ellipse at 12% 
   .ny-promo .button{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.ny-snow{display:none}.ny-ring,body.ny-season .header .brand-mark::after{animation:none}}
+
+
+/* Promo: personal crypto Telegram channel */
+.crypto-channel-section{padding:34px 0 58px}
+.crypto-channel-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:22px;padding:28px 32px;border:1px solid rgba(83,213,165,.22);border-radius:20px;background:radial-gradient(ellipse at 5% 50%,rgba(45,190,135,.13),transparent 42%),linear-gradient(115deg,#101b19,#111824 68%,#12201b);box-shadow:0 22px 60px rgba(0,0,0,.24)}
+.crypto-channel-icon{width:58px;height:58px;flex:none;display:grid;place-items:center;border:1px solid rgba(83,213,165,.25);border-radius:17px;background:rgba(55,190,137,.12);color:#65e0b0}
+.crypto-channel-copy{min-width:0;flex:1}
+.crypto-channel-copy .eyebrow{margin-bottom:8px;color:#69dcae}
+.crypto-channel-copy h2{margin:0 0 7px;font:800 clamp(22px,3vw,30px)/1.2 Manrope,sans-serif;letter-spacing:-.04em}
+.crypto-channel-copy h2 span{color:#69dcae}
+.crypto-channel-copy p{margin:0;color:#9ba9a6;font-size:12px;line-height:1.65}
+.crypto-channel-button{flex:none;white-space:nowrap;background:linear-gradient(135deg,#35bd88,#208b68);color:#04130d}
+@media(max-width:700px){.crypto-channel-section{padding:25px 0 42px}.crypto-channel-card{align-items:flex-start;flex-direction:column;gap:15px;padding:23px 20px}.crypto-channel-icon{width:48px;height:48px;border-radius:14px}.crypto-channel-button{width:100%}}
