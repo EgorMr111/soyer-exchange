@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { ArrowUpRight, Send, ChartNoAxesCombined, ShieldCheck, Bell, Users, Sparkles } from 'lucide-react'
 import './style.css'
 
-const CHANNEL_URL = 'https://t.me/Markobydet'
+const CHANNEL_URL = 'https://t.me/+_DdLaT_ccKs0MDUy'
 
 function App() {
   return (
