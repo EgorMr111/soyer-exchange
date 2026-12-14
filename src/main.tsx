@@ -180,6 +180,20 @@ function App() {
 
       <section className="stats-strip"><div className="container stats-grid"><div><span className="stat-icon"><Coins/></span><p><b>USDT</b><small>Цифровий актив</small></p></div><div><span className="stat-icon"><Wallet/></span><p><b>UAH</b><small>Українська гривня</small></p></div><div><span className="stat-icon"><ShieldCheck/></span><p><b>Прозорі умови</b><small>До підтвердження угоди</small></p></div><div><span className="stat-icon"><Send/></span><p><b>Telegram</b><small>Зв'язок із менеджером</small></p></div></div></section>
 
+      <section className="section crypto-channel-section" id="crypto-channel">
+        <div className="container">
+          <div className="crypto-channel-card">
+            <div className="crypto-channel-icon"><Send size={25}/></div>
+            <div className="crypto-channel-copy">
+              <div className="eyebrow">CRYPTO COMMUNITY</div>
+              <h2>Мій новий <span>ТГК по крипті</span></h2>
+              <p>Новий Telegram-канал про криптовалюти. Підписуйтесь, щоб стежити за публікаціями та оновленнями.</p>
+            </div>
+            <a className="button crypto-channel-button" href="https://t.me/Markobydet" target="_blank" rel="noreferrer">Підписатися на канал <ArrowUpRight size={18}/></a>
+          </div>
+        </div>
+      </section>
+
       <section className="section rates-section" id="rates"><div className="container"><div className="section-heading"><div><div className="eyebrow">MARKET INFORMATION</div><h2>Актуальний <span>курс</span></h2></div><p>Орієнтовні значення для розрахунку.<br/>Фінальні умови підтверджує менеджер.</p></div>
         <div className="rates-card"><div className="rates-top"><div><span className="card-kicker">SOYER EXCHANGE / RATE BOARD</span><h3>Курс обміну</h3></div><span className="rate-date"><span className="live-dot"/> Оновлено: {settings.updatedAt}</span></div>
           <div className="rate-values"><div className="rate-value"><span className="rate-direction">USDT <ArrowRight size={15}/> UAH</span><strong>{money(settings.rateUsdtToUah)}</strong><small>UAH за 1 USDT</small></div><div className="rate-divider"><ArrowDownUp size={19}/></div><div className="rate-value"><span className="rate-direction">UAH <ArrowRight size={15}/> USDT</span><strong>{money(settings.rateUahToUsdt)}</strong><small>UAH за 1 USDT</small></div></div>
